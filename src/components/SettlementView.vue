@@ -1,34 +1,11 @@
 <script setup>
 import { computed } from "vue";
 import { useTripStore } from "../stores/tripStore";
+import { toCents } from "../expenseShares";
 
 const store = useTripStore();
 
-const balances = computed(() => {
-  const result = {};
-
-  // initialize everyone
-  store.participants.forEach((person) => {
-    result[person.id] = 0;
-  });
-
-  store.expenses.forEach((expense) => {
-    // how much each person owes
-    const share = expense.amount / expense.participants.length;
-
-    // subtract everyone's share
-    expense.participants.forEach((personId) => {
-      result[personId] -= share;
-    });
-
-    // add money back to people who paid
-    expense.contributors.forEach((contributor) => {
-      result[contributor.participantId] += contributor.amount;
-    });
-  });
-
-  return result;
-});
+const balances = computed(() => store.balancesInCents);
 const totalPaid = computed(() => {
   const result = {};
 
@@ -40,7 +17,9 @@ const totalPaid = computed(() => {
   // Sum contributions
   store.expenses.forEach((expense) => {
     expense.contributors.forEach((contributor) => {
-      result[contributor.participantId] += contributor.amount;
+      if (Object.hasOwn(result, contributor.participantId)) {
+        result[contributor.participantId] += toCents(contributor.amount);
+      }
     });
   });
 
@@ -70,7 +49,7 @@ function getName(id) {
           <p class="mt-1 text-sm text-gray-500">
             Total Paid:
             <span class="font-semibold text-gray-700">
-              ₱{{ totalPaid[person.id].toFixed(2) }}
+              ₱{{ (totalPaid[person.id] / 100).toFixed(2) }}
             </span>
           </p>
         </div>
@@ -86,7 +65,7 @@ function getName(id) {
             "
           >
             {{ balances[person.id] >= 0 ? "+" : "" }}
-            ₱{{ balances[person.id].toFixed(2) }}
+            ₱{{ (balances[person.id] / 100).toFixed(2) }}
           </span>
 
           <p class="mt-1 text-xs text-gray-500">

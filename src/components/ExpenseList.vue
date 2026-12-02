@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from "vue";
 import { useTripStore } from "../stores/tripStore";
+import { getExpenseShares } from "../expenseShares";
 
 const store = useTripStore();
 
@@ -20,7 +21,9 @@ function getContributors(expense) {
 }
 
 function getParticipants(expense) {
-  return expense.participants.map((id) => getPersonName(id)).join(", ");
+  return getExpenseShares(expense)
+    .map(({ participantId, amount }) => `${getPersonName(participantId)} (₱${amount.toFixed(2)})`)
+    .join(", ");
 }
 
 function confirmDelete(expense) {
@@ -83,7 +86,9 @@ function cancelDelete() {
         </p>
 
         <p>
-          <span class="font-semibold">Shared By:</span>
+          <span class="font-semibold">
+            {{ expense.splitMethod === "custom" ? "Custom split:" : "Equal split:" }}
+          </span>
           {{ getParticipants(expense) }}
         </p>
       </div>

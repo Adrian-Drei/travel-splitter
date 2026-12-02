@@ -1,10 +1,32 @@
 import { defineStore } from "pinia";
+import { getExpenseShares, toCents } from "../expenseShares";
 
 export const useTripStore = defineStore("trip", {
   state: () => ({
     participants: [],
     expenses: [],
   }),
+
+  getters: {
+    balancesInCents(state) {
+      const balances = Object.fromEntries(state.participants.map(({ id }) => [id, 0]));
+
+      for (const expense of state.expenses) {
+        for (const { participantId, amount } of getExpenseShares(expense)) {
+          if (Object.hasOwn(balances, participantId)) {
+            balances[participantId] -= toCents(amount);
+          }
+        }
+        for (const { participantId, amount } of expense.contributors) {
+          if (Object.hasOwn(balances, participantId)) {
+            balances[participantId] += toCents(amount);
+          }
+        }
+      }
+
+      return balances;
+    },
+  },
 
   actions: {
     save() {

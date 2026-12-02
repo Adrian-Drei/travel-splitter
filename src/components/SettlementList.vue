@@ -8,41 +8,19 @@ function getName(id) {
   return store.participants.find((p) => p.id === id)?.name;
 }
 
-const balances = computed(() => {
-  const result = {};
-
-  store.participants.forEach((person) => {
-    result[person.id] = 0;
-  });
-
-  store.expenses.forEach((expense) => {
-    const share = expense.amount / expense.participants.length;
-
-    expense.participants.forEach((id) => {
-      result[id] -= share;
-    });
-
-    expense.contributors.forEach((c) => {
-      result[c.participantId] += c.amount;
-    });
-  });
-
-  return result;
-});
-
 const settlements = computed(() => {
   const debtors = [];
   const creditors = [];
 
-  Object.entries(balances.value).forEach(([id, amount]) => {
-    if (amount < -0.01) {
+  Object.entries(store.balancesInCents).forEach(([id, amount]) => {
+    if (amount < 0) {
       debtors.push({
         id: Number(id),
         amount: -amount,
       });
     }
 
-    if (amount > 0.01) {
+    if (amount > 0) {
       creditors.push({
         id: Number(id),
         amount,
@@ -72,11 +50,11 @@ const settlements = computed(() => {
     debtor.amount -= amount;
     creditor.amount -= amount;
 
-    if (debtor.amount <= 0.01) {
+    if (debtor.amount === 0) {
       d++;
     }
 
-    if (creditor.amount <= 0.01) {
+    if (creditor.amount === 0) {
       c++;
     }
   }
@@ -115,7 +93,7 @@ const settlements = computed(() => {
         </div>
 
         <span class="rounded-full bg-red-100 px-4 py-1 font-bold text-red-700">
-          ₱{{ item.amount.toFixed(2) }}
+          ₱{{ (item.amount / 100).toFixed(2) }}
         </span>
       </div>
     </div>
