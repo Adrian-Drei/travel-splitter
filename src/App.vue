@@ -1,5 +1,6 @@
 <script setup>
-import { onBeforeUnmount, onMounted } from "vue";
+import { computed, onBeforeUnmount, onMounted } from "vue";
+import { toCents } from "./expenseShares";
 import { useTripStore } from "./stores/tripStore";
 
 import ParticipantForm from "./components/ParticipantForm.vue";
@@ -11,6 +12,10 @@ import TripSharing from "./components/TripSharing.vue";
 import { supabase } from "./supabase";
 
 const store = useTripStore();
+const pesos = new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" });
+const totalSpent = computed(() => pesos.format(
+  store.expenses.reduce((sum, expense) => sum + toCents(expense.amount), 0) / 100,
+));
 const tripId = new URLSearchParams(window.location.search).get("trip");
 let subscription;
 let authRefresh;
@@ -54,34 +59,53 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="min-h-screen bg-gray-100 py-10">
-    <div class="max-w-3xl mx-auto px-4">
-      <h1 class="text-4xl font-bold text-center text-gray-800 mb-10">
-        Travel Expense Splitter
-      </h1>
+  <main class="dashboard">
+    <header class="trip-header">
+      <div class="trip-heading">
+        <h1>Travel Expense Splitter</h1>
+        <nav v-if="store.hasSnapshot" aria-label="Trip sections">
+          <a href="#expenses">Expenses</a>
+          <a href="#participants">Participants</a>
+          <a href="#balances">Balances</a>
+        </nav>
+      </div>
+      <dl v-if="store.hasSnapshot" class="trip-metrics">
+        <div>
+          <dt>Total spent</dt>
+          <dd>{{ totalSpent }}</dd>
+        </div>
+        <div>
+          <dt>Expenses</dt>
+          <dd>{{ store.expenses.length }}</dd>
+        </div>
+        <div>
+          <dt>Participants</dt>
+          <dd>{{ store.participants.length }}</dd>
+        </div>
+      </dl>
+    </header>
 
-      <TripSharing class="mb-4" />
-
-      <div v-if="store.hasSnapshot" class="bg-white rounded-xl shadow p-6 space-y-8">
-        <ParticipantForm />
-
-        <div v-show="store.canEdit" class="space-y-8">
-          <div class="border-t"></div>
+    <div class="trip-grid" :class="{ 'trip-grid-empty': !store.hasSnapshot }">
+      <TripSharing class="trip-sharing" />
+      <div v-if="store.hasSnapshot" class="trip-expenses">
+        <div v-show="store.canEdit">
           <ExpenseForm />
         </div>
-
-        <div class="border-t"></div>
-
-        <ExpenseList />
-
-        <div class="border-t"></div>
-
-        <SettlementView />
-
-        <div class="border-t"></div>
-
-        <SettlementList />
+        <section id="expenses" class="trip-panel">
+          <ExpenseList />
+        </section>
       </div>
+      <aside v-if="store.hasSnapshot" class="trip-sidebar" aria-label="Participants and balances">
+        <section id="participants" class="trip-panel">
+          <ParticipantForm />
+        </section>
+        <section id="balances" class="trip-panel">
+          <SettlementView />
+        </section>
+        <section class="trip-panel">
+          <SettlementList />
+        </section>
+      </aside>
     </div>
-  </div>
+  </main>
 </template>

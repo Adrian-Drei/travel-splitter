@@ -43,11 +43,11 @@ function cancelDelete() {
 
 <template>
   <div class="space-y-6">
-    <h2 class="text-2xl font-bold text-gray-800">Expenses</h2>
+    <h2 class="section-title">Expenses</h2>
 
     <div
       v-if="!store.expenses.length"
-      class="rounded-lg bg-gray-50 p-6 text-center text-gray-500"
+      class="empty-state"
     >
       No expenses added yet.
     </div>
@@ -55,16 +55,16 @@ function cancelDelete() {
     <div
       v-for="expense in store.expenses"
       :key="expense.id"
-      class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm space-y-3"
+      class="trip-row space-y-3"
     >
-      <div class="flex justify-between items-center">
-        <h3 class="text-xl font-semibold text-gray-800">
+      <div class="flex flex-wrap justify-between items-start gap-3">
+        <h3 class="min-w-0 break-words text-lg font-semibold">
           {{ expense.description }}
         </h3>
 
         <div class="flex items-center gap-3">
           <span
-            class="rounded-full bg-blue-100 px-3 py-1 text-sm font-semibold text-blue-700"
+            class="amount-pill"
           >
             ₱{{ expense.amount }}
           </span>
@@ -99,7 +99,7 @@ function cancelDelete() {
   <!-- Delete Confirmation Modal -->
   <div
     v-if="store.canEdit && expenseToDelete"
-    class="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
+    class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4"
   >
     <div class="w-96 rounded-xl bg-white p-6 shadow-xl">
       <h3 class="text-lg font-bold text-gray-800">Delete Expense?</h3>

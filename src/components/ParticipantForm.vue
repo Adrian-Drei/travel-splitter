@@ -33,19 +33,20 @@ function cancelDelete() {
 </script>
 <template>
   <div class="space-y-5">
-    <h2 class="text-2xl font-bold text-gray-800">Participants</h2>
+    <h2 class="section-title">Participants</h2>
 
-    <form v-if="store.canEdit" @submit.prevent="addParticipant" class="flex flex-col gap-3 sm:flex-row">
+    <form v-if="store.canEdit" @submit.prevent="addParticipant" class="flex flex-wrap gap-2">
       <input
         v-model="name"
         :disabled="store.writing"
         placeholder="Participant name"
-        class="w-full flex-1 rounded-lg border border-gray-300 px-4 py-2 outline-none focus:ring-2 focus:ring-blue-500"
+        aria-label="Participant name"
+        class="min-w-32 flex-1 rounded-lg border border-gray-300 px-3 py-2 focus:ring-2 focus:ring-blue-500"
       />
 
       <button
         :disabled="store.reading || store.writing"
-        class="w-full rounded-lg bg-blue-600 px-5 py-2 font-semibold text-white transition hover:bg-blue-700 sm:w-auto"
+        class="rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50"
       >
         Add
       </button>
@@ -53,7 +54,7 @@ function cancelDelete() {
 
     <div
       v-if="!store.participants.length"
-      class="rounded-lg bg-gray-50 p-4 text-center text-gray-500"
+      class="empty-state"
     >
       No participants yet.
     </div>
@@ -62,9 +63,9 @@ function cancelDelete() {
       <li
         v-for="person in store.participants"
         :key="person.id"
-        class="flex items-center justify-between rounded-lg bg-gray-50 px-4 py-3"
+        class="trip-row flex items-center justify-between gap-3"
       >
-        <span class="font-medium text-gray-800">
+        <span class="min-w-0 break-words font-medium">
           {{ person.name }}
         </span>
 

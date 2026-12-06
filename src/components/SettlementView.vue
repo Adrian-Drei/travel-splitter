@@ -32,16 +32,17 @@ function getName(id) {
 
 <template>
   <div class="space-y-6">
-    <h2 class="text-2xl font-bold text-gray-800">Balances</h2>
+    <h2 class="section-title">Balances</h2>
+    <p v-if="!store.participants.length" class="empty-state">Balances will appear after participants are added.</p>
 
     <div class="space-y-3">
       <div
         v-for="person in store.participants"
         :key="person.id"
-        class="flex items-center justify-between rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
+        class="trip-row flex items-center justify-between gap-3"
       >
         <!-- Left -->
-        <div>
+        <div class="min-w-0 break-words">
           <h3 class="font-semibold text-gray-800">
             {{ getName(person.id) }}
           </h3>

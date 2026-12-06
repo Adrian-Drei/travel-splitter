@@ -99,7 +99,8 @@ async function copyLink() {
 </script>
 
 <template>
-  <section class="space-y-3 rounded-xl bg-white p-6 shadow" aria-label="Trip sharing">
+  <section class="trip-panel space-y-4" aria-labelledby="trip-access-title">
+    <h2 id="trip-access-title" class="section-title">Trip access</h2>
     <div v-if="store.tripId" class="flex flex-wrap items-center justify-between gap-3">
       <a :href="homeUrl" class="text-blue-700 underline">Trip home</a>
       <div class="flex gap-4">

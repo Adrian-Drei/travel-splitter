@@ -65,22 +65,22 @@ const settlements = computed(() => {
 
 <template>
   <div class="space-y-6">
-    <h2 class="text-2xl font-bold text-gray-800">Settlement</h2>
+    <h2 class="section-title">Settlements</h2>
 
     <div
       v-if="!settlements.length"
-      class="rounded-xl bg-green-50 p-5 text-center font-medium text-green-700"
+      class="empty-state"
     >
-      🎉 No payments needed
+      {{ store.expenses.length ? "No payments needed." : "Payments will appear after expenses are added." }}
     </div>
 
     <div
       v-for="item in settlements"
       :key="item.from + '-' + item.to"
-      class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm"
+      class="trip-row"
     >
       <div class="flex items-center justify-between gap-3">
-        <div class="text-gray-700">
+        <div class="min-w-0 break-words text-gray-700">
           <span class="font-bold text-gray-900">
             {{ getName(item.from) }}
           </span>
@@ -92,7 +92,7 @@ const settlements = computed(() => {
           </span>
         </div>
 
-        <span class="rounded-full bg-red-100 px-4 py-1 font-bold text-red-700">
+        <span class="amount-pill">
           ₱{{ (item.amount / 100).toFixed(2) }}
         </span>
       </div>

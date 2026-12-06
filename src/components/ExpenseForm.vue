@@ -130,8 +130,8 @@ function cancelExpense() {
         + Add Expense
       </button>
     </div>
-    <fieldset v-else :disabled="store.writing" class="min-w-0 space-y-6">
-      <h2 class="text-2xl font-bold text-gray-800">Add Expense</h2>
+    <fieldset v-else :disabled="store.writing" class="trip-panel min-w-0 space-y-6">
+      <h2 class="section-title">Add expense</h2>
 
       <!-- Description -->
       <div class="space-y-2">
@@ -210,7 +210,7 @@ function cancelExpense() {
           Select All
         </label>
 
-        <div class="grid grid-cols-2 gap-2">
+        <div class="grid gap-2 sm:grid-cols-2">
           <label
             v-for="person in store.participants"
             :key="person.id"
@@ -267,7 +267,7 @@ function cancelExpense() {
       </div>
     </fieldset>
   </div>
-  <div v-else class="rounded-xl bg-gray-50 p-6 text-center text-gray-500">
-    No participants yet.
+  <div v-else class="trip-panel empty-state">
+    Add a participant before recording an expense.
   </div>
 </template>
