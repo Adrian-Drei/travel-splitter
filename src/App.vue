@@ -60,20 +60,28 @@ onBeforeUnmount(() => {
 
 <template>
   <main class="dashboard">
-    <header class="trip-header">
-      <div class="trip-heading">
-        <h1>Travel Expense Splitter</h1>
-        <nav v-if="store.hasSnapshot" aria-label="Trip sections">
-          <a href="#expenses">Expenses</a>
-          <a href="#participants">Participants</a>
-          <a href="#balances">Balances</a>
-        </nav>
+    <div class="dashboard-bar">
+      <a href="#overview" class="dashboard-brand">
+        <span class="brand-mark" aria-hidden="true">₱</span>
+        <span>Travel Expense Splitter</span>
+      </a>
+      <nav v-if="store.hasSnapshot" class="dashboard-nav" aria-label="Trip sections">
+        <a href="#expenses">Expenses</a>
+        <a href="#participants">People</a>
+        <a href="#balances">Balances</a>
+        <a href="#trip-access">Sharing</a>
+      </nav>
+    </div>
+
+    <header id="overview" class="trip-header">
+      <div>
+        <h1>Trip overview</h1>
+        <div v-if="store.hasSnapshot" class="trip-total">
+          <span>Total spent</span>
+          <strong>{{ totalSpent }}</strong>
+        </div>
       </div>
       <dl v-if="store.hasSnapshot" class="trip-metrics">
-        <div>
-          <dt>Total spent</dt>
-          <dd>{{ totalSpent }}</dd>
-        </div>
         <div>
           <dt>Expenses</dt>
           <dd>{{ store.expenses.length }}</dd>
@@ -86,7 +94,7 @@ onBeforeUnmount(() => {
     </header>
 
     <div class="trip-grid" :class="{ 'trip-grid-empty': !store.hasSnapshot }">
-      <TripSharing class="trip-sharing" />
+      <TripSharing id="trip-access" class="trip-sharing" />
       <div v-if="store.hasSnapshot" class="trip-expenses">
         <div v-show="store.canEdit">
           <ExpenseForm />

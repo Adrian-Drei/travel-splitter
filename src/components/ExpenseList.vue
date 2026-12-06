@@ -80,19 +80,16 @@ function cancelDelete() {
         </div>
       </div>
 
-      <div class="text-gray-600">
-        <p>
-          <span class="font-semibold">Paid By:</span>
-          {{ getContributors(expense) }}
-        </p>
-
-        <p>
-          <span class="font-semibold">
-            {{ expense.splitMethod === "custom" ? "Custom split:" : "Equal split:" }}
-          </span>
-          {{ getParticipants(expense) }}
-        </p>
-      </div>
+      <dl class="expense-detail">
+        <div>
+          <dt>Paid by</dt>
+          <dd>{{ getContributors(expense) }}</dd>
+        </div>
+        <div>
+          <dt>{{ expense.splitMethod === "custom" ? "Custom split" : "Equal split" }}</dt>
+          <dd>{{ getParticipants(expense) }}</dd>
+        </div>
+      </dl>
     </div>
   </div>
 

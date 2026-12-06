@@ -107,17 +107,22 @@ async function copyLink() {
 
 <template>
   <section class="trip-panel space-y-4" aria-labelledby="trip-access-title">
-    <h2 id="trip-access-title" class="section-title">Trip access</h2>
+    <div class="sharing-heading">
+      <h2 id="trip-access-title" class="section-title">Trip access</h2>
+      <span v-if="store.tripId && store.hasSnapshot" class="access-chip">
+        {{ !store.online ? "Offline" : store.canEdit ? "Owner" : "View only" }}
+      </span>
+    </div>
     <div v-if="store.tripId" class="flex flex-wrap items-center justify-between gap-3">
       <a :href="homeUrl" class="text-blue-700 underline">Trip home</a>
-      <div class="flex gap-4">
-        <button v-if="store.hasSnapshot" @click="copyLink" class="text-blue-700 underline">Copy trip link</button>
+      <div class="flex flex-wrap gap-2">
+        <button v-if="store.hasSnapshot" @click="copyLink" class="action-secondary">Copy link</button>
         <button
           v-if="supabase && store.online"
           :disabled="store.reading || store.writing"
           @click="store.refresh()"
-          class="text-blue-700 underline disabled:opacity-50"
-        >Refresh trip</button>
+          class="action-secondary disabled:opacity-50"
+        >Refresh</button>
       </div>
     </div>
 
@@ -128,9 +133,7 @@ async function copyLink() {
         : "You’re offline. The saved trip is view-only." }}
     </p>
     <p v-else-if="store.tripId && store.reading && !store.hasSnapshot" role="status">Loading trip…</p>
-    <p v-else-if="store.tripId && store.hasSnapshot" class="text-sm text-gray-600">
-      {{ store.canEdit ? "Anyone with this link can view the trip." : "View-only trip." }}
-    </p>
+    <p v-else-if="store.canEdit" class="text-sm text-gray-600">Anyone with the link can view this trip.</p>
 
     <div v-if="supabase && store.online" class="space-y-3">
       <form
@@ -167,14 +170,16 @@ async function copyLink() {
         </div>
       </form>
       <template v-else-if="store.user">
-        <div class="flex flex-wrap items-center gap-3">
-          <span class="break-all text-sm text-gray-600">{{ store.user.email }}</span>
-          <button
-            :disabled="authBusy || store.writing"
-            @click="changeMode('signIn'); editingPassword = true"
-            class="text-blue-700 underline disabled:opacity-50"
-          >Set password</button>
-          <button :disabled="authBusy || store.writing" @click="signOut" class="text-blue-700 underline disabled:opacity-50">Sign out</button>
+        <div class="account-card">
+          <span class="break-all text-sm font-semibold">{{ store.user.email }}</span>
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <button
+              :disabled="authBusy || store.writing"
+              @click="changeMode('signIn'); editingPassword = true"
+              class="text-blue-700 underline disabled:opacity-50"
+            >Set password</button>
+            <button :disabled="authBusy || store.writing" @click="signOut" class="text-blue-700 underline disabled:opacity-50">Sign out</button>
+          </div>
         </div>
         <template v-if="!store.tripId">
           <p class="text-sm text-gray-600">
@@ -213,7 +218,7 @@ async function copyLink() {
             :disabled="authBusy"
             class="w-full rounded-lg border border-gray-300 px-3 py-2"
           />
-          <button :disabled="authBusy" class="rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white disabled:opacity-50">
+          <button :disabled="authBusy" class="w-full rounded-lg bg-blue-600 px-4 py-2.5 font-semibold text-white disabled:opacity-50">
             {{ actionLabel }}
           </button>
         </form>
