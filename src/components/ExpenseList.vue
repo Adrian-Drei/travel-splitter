@@ -30,11 +30,10 @@ function confirmDelete(expense) {
   expenseToDelete.value = expense;
 }
 
-function deleteExpense() {
+async function deleteExpense() {
   if (!expenseToDelete.value) return;
 
-  store.removeExpense(expenseToDelete.value.id);
-  expenseToDelete.value = null;
+  if (await store.removeExpense(expenseToDelete.value.id)) cancelDelete();
 }
 
 function cancelDelete() {
@@ -72,6 +71,8 @@ function cancelDelete() {
 
           <button
             @click="confirmDelete(expense)"
+            v-if="store.canEdit"
+            :disabled="store.reading || store.writing"
             class="rounded-lg bg-red-100 px-3 py-1 text-sm font-semibold text-red-600 hover:bg-red-200"
           >
             Delete
@@ -97,7 +98,7 @@ function cancelDelete() {
 
   <!-- Delete Confirmation Modal -->
   <div
-    v-if="expenseToDelete"
+    v-if="store.canEdit && expenseToDelete"
     class="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
   >
     <div class="w-96 rounded-xl bg-white p-6 shadow-xl">
@@ -119,6 +120,7 @@ function cancelDelete() {
 
         <button
           @click="deleteExpense"
+          :disabled="store.reading || store.writing"
           class="rounded-lg bg-red-600 px-4 py-2 font-semibold text-white hover:bg-red-700"
         >
           Delete

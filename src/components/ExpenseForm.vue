@@ -21,9 +21,10 @@ const sharingParticipants = computed(() =>
 watch(
   () => store.participants,
   (participants) => {
+    const previousAmounts = new Map(contributors.value.map(({ participantId, amount }) => [participantId, amount]));
     contributors.value = participants.map((person) => ({
       participantId: person.id,
-      amount: 0,
+      amount: previousAmounts.get(person.id) ?? 0,
     }));
   },
   { immediate: true, deep: true },
@@ -44,7 +45,7 @@ const allSelected = computed({
   },
 });
 
-function addExpense() {
+async function addExpense() {
   error.value = "";
   if (!description.value.trim() || !isMoneyAmount(amount.value) || amount.value <= 0) {
     error.value = "Enter a description and a positive expense amount with up to two decimal places.";
@@ -86,7 +87,7 @@ function addExpense() {
     }
   }
 
-  store.addExpense({
+  const saved = await store.addExpense({
     description: description.value.trim(),
     amount: amount.value,
 
@@ -99,7 +100,7 @@ function addExpense() {
     ...(splitMethod.value === "custom" ? { shares } : {}),
   });
 
-  cancelExpense();
+  if (saved) cancelExpense();
 }
 
 function cancelExpense() {
@@ -129,7 +130,7 @@ function cancelExpense() {
         + Add Expense
       </button>
     </div>
-    <div v-else class="space-y-6">
+    <fieldset v-else :disabled="store.writing" class="min-w-0 space-y-6">
       <h2 class="text-2xl font-bold text-gray-800">Add Expense</h2>
 
       <!-- Description -->
@@ -251,6 +252,7 @@ function cancelExpense() {
       <div class="flex gap-3">
         <button
           @click="addExpense"
+          :disabled="store.reading || store.writing"
           class="flex-1 rounded-lg bg-blue-600 py-3 font-semibold text-white"
         >
           Save Expense
@@ -263,7 +265,7 @@ function cancelExpense() {
           Cancel
         </button>
       </div>
-    </div>
+    </fieldset>
   </div>
   <div v-else class="rounded-xl bg-gray-50 p-6 text-center text-gray-500">
     No participants yet.

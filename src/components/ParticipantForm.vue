@@ -9,12 +9,10 @@ const name = ref("");
 const showDeleteModal = ref(false);
 const selectedParticipant = ref(null);
 
-function addParticipant() {
+async function addParticipant() {
   if (!name.value.trim()) return;
 
-  store.addParticipant(name.value);
-
-  name.value = "";
+  if (await store.addParticipant(name.value.trim())) name.value = "";
 }
 
 function confirmDelete(person) {
@@ -22,13 +20,10 @@ function confirmDelete(person) {
   showDeleteModal.value = true;
 }
 
-function deleteParticipant() {
+async function deleteParticipant() {
   if (!selectedParticipant.value) return;
 
-  store.removeParticipant(selectedParticipant.value.id);
-
-  showDeleteModal.value = false;
-  selectedParticipant.value = null;
+  if (await store.removeParticipant(selectedParticipant.value.id)) cancelDelete();
 }
 
 function cancelDelete() {
@@ -38,22 +33,23 @@ function cancelDelete() {
 </script>
 <template>
   <div class="space-y-5">
-    <h2 class="text-2xl font-bold text-gray-800">Add Participants</h2>
+    <h2 class="text-2xl font-bold text-gray-800">Participants</h2>
 
-    <div class="flex flex-col gap-3 sm:flex-row">
+    <form v-if="store.canEdit" @submit.prevent="addParticipant" class="flex flex-col gap-3 sm:flex-row">
       <input
         v-model="name"
+        :disabled="store.writing"
         placeholder="Participant name"
         class="w-full flex-1 rounded-lg border border-gray-300 px-4 py-2 outline-none focus:ring-2 focus:ring-blue-500"
       />
 
       <button
-        @click="addParticipant"
+        :disabled="store.reading || store.writing"
         class="w-full rounded-lg bg-blue-600 px-5 py-2 font-semibold text-white transition hover:bg-blue-700 sm:w-auto"
       >
         Add
       </button>
-    </div>
+    </form>
 
     <div
       v-if="!store.participants.length"
@@ -74,6 +70,8 @@ function cancelDelete() {
 
         <button
           @click="confirmDelete(person)"
+          v-if="store.canEdit"
+          :disabled="store.reading || store.writing"
           class="rounded-md bg-red-100 px-3 py-1 text-sm font-semibold text-red-600 hover:bg-red-200"
         >
           Remove
@@ -85,7 +83,7 @@ function cancelDelete() {
   <!-- Delete Modal -->
 
   <div
-    v-if="showDeleteModal"
+    v-if="store.canEdit && showDeleteModal"
     class="fixed inset-0 flex items-center justify-center bg-black/40 px-4"
   >
     <div class="w-full max-w-sm rounded-xl bg-white p-6 shadow-xl space-y-5">
@@ -109,6 +107,7 @@ function cancelDelete() {
 
         <button
           @click="deleteParticipant"
+          :disabled="store.reading || store.writing"
           class="flex-1 rounded-lg bg-red-600 py-2 font-semibold text-white"
         >
           Delete
