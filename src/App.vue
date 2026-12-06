@@ -28,9 +28,11 @@ onMounted(() => {
   window.addEventListener("offline", connectionChanged);
   window.addEventListener("focus", connectionChanged);
 
-  subscription = supabase?.auth.onAuthStateChange((_event, session) => {
+  subscription = supabase?.auth.onAuthStateChange((event, session) => {
     const changed = store.user?.id !== session?.user.id;
     store.user = session?.user ?? null;
+    if (event === "PASSWORD_RECOVERY") store.recoveringPassword = true;
+    if (!session) store.recoveringPassword = false;
     if (changed) {
       store.confirmedOwner = null;
       clearTimeout(authRefresh);

@@ -27,6 +27,7 @@ export const useTripStore = defineStore("trip", {
     expenses: [],
     tripId: null,
     user: null,
+    recoveringPassword: false,
     online: false,
     confirmedOwner: null,
     revision: null,
@@ -38,7 +39,7 @@ export const useTripStore = defineStore("trip", {
 
   getters: {
     canEdit: (state) => Boolean(
-      state.tripId && state.user && state.online &&
+      state.tripId && state.user && state.online && !state.recoveringPassword &&
       state.confirmedOwner === state.user.id && state.revision !== null
     ),
     snapshot: (state) => ({ participants: state.participants, expenses: state.expenses }),
