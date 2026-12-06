@@ -13,7 +13,7 @@ See [Supabase password-based auth](https://supabase.com/docs/guides/auth/passwor
 
 ## Share a trip
 
-Sign in with your email and password and select **Create shared trip**. If you previously used an email sign-in link, select **Forgot or need to set a password?** and use the same email address to keep access to your trips.
+Sign in with your email and password and select **Create shared trip**. If you previously used an email sign-in link and still have an active session, use **Set password** under **Trip access**. Otherwise, select **Forgot or need to set a password?** and use the same email address to keep access to your trips.
 
 Creating a shared trip copies the participants and expenses already saved on this device, if any. Keep its URL so you can return to it. The publishing account owns the online trip and can edit it while connected. **Copy trip link** gives anyone with the URL access to view its participants, expenses, balances, and settlements without signing in.
 

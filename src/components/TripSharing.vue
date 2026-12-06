@@ -7,6 +7,7 @@ const store = useTripStore();
 const email = ref("");
 const password = ref("");
 const mode = ref("signIn");
+const editingPassword = ref(false);
 const authBusy = ref(false);
 const notice = ref("");
 const errorMessage = ref("");
@@ -53,7 +54,11 @@ async function submitCredentials() {
       password.value = "";
     }
   } catch (error) {
-    errorMessage.value = error.message || "Something went wrong. Try again.";
+    if (error.code === "over_email_send_rate_limit") {
+      errorMessage.value = "The email sending limit was reached. If you already have a password, use Sign in. Otherwise, wait before requesting another email.";
+    } else {
+      errorMessage.value = error.message || "Something went wrong. Try again.";
+    }
   } finally {
     authBusy.value = false;
   }
@@ -66,6 +71,7 @@ async function updatePassword() {
     const { error } = await supabase.auth.updateUser({ password: password.value });
     if (error) throw error;
     changeMode("signIn");
+    editingPassword.value = false;
     store.recoveringPassword = false;
     notice.value = "Password saved.";
   } catch (error) {
@@ -81,6 +87,7 @@ async function signOut() {
   try {
     const { error } = await supabase.auth.signOut({ scope: "local" });
     if (error) errorMessage.value = error.message;
+    else editingPassword.value = false;
   } catch {
     errorMessage.value = "Couldn’t sign out. Try again.";
   } finally {
@@ -127,7 +134,7 @@ async function copyLink() {
 
     <div v-if="supabase && store.online" class="space-y-3">
       <form
-        v-if="store.user && store.recoveringPassword"
+        v-if="store.user && (store.recoveringPassword || editingPassword)"
         class="space-y-3"
         @submit.prevent="updatePassword"
       >
@@ -145,14 +152,28 @@ async function copyLink() {
           <button :disabled="authBusy" class="rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white disabled:opacity-50">
             Save password
           </button>
-          <button type="button" :disabled="authBusy" @click="signOut" class="text-blue-700 underline">
+          <button v-if="store.recoveringPassword" type="button" :disabled="authBusy" @click="signOut" class="text-blue-700 underline">
             Cancel and sign out
+          </button>
+          <button
+            v-else
+            type="button"
+            :disabled="authBusy"
+            @click="editingPassword = false; changeMode('signIn')"
+            class="text-blue-700 underline"
+          >
+            Cancel
           </button>
         </div>
       </form>
       <template v-else-if="store.user">
         <div class="flex flex-wrap items-center gap-3">
           <span class="break-all text-sm text-gray-600">{{ store.user.email }}</span>
+          <button
+            :disabled="authBusy || store.writing"
+            @click="changeMode('signIn'); editingPassword = true"
+            class="text-blue-700 underline disabled:opacity-50"
+          >Set password</button>
           <button :disabled="authBusy || store.writing" @click="signOut" class="text-blue-700 underline disabled:opacity-50">Sign out</button>
         </div>
         <template v-if="!store.tripId">
